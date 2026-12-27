@@ -6075,6 +6075,25 @@ vstrx_result vstrx_runtime::post_turn(const std::string & user_text,
             turns_since_mutation = 0;
             last_mutation_turn = plastic_turn;
             append_interest_state(*this);
+            // sidecar ledger: each successful write is appended as one json line
+            // so external consolidators know which facts exist without parsing the gguf
+            try {
+                std::string ledger_path;
+                if (const char * lp = getenv("VSTRX_MEMORY_LEDGER")) ledger_path = lp;
+                else ledger_path = model_path.string() + ".memory-ledger.jsonl";
+                FILE * lf = fopen(ledger_path.c_str(), "a");
+                if (lf) {
+                    json le;
+                    le["t"] = (double) time(nullptr);
+                    le["fact"] = fact.fact;
+                    le["terms"] = fact.terms;
+                    le["prompt"] = user_text;
+                    const std::string line = le.dump();
+                    fwrite(line.data(), 1, line.size(), lf);
+                    fwrite("\n", 1, 1, lf);
+                    fclose(lf);
+                }
+            } catch (...) {}
             out.mutated = true;
             out.message = "vstrx wrote associative memory key-value slots";
             return out;
