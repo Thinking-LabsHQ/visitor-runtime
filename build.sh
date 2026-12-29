@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
 LLAMA_SRC="${1:-$ROOT/llama.cpp}"
 REAL_LIB_DIR="${2:-$ROOT/llama-stock-build/bin}"
-OUT="${3:-$ROOT/runtime/libllama-vstrx.so}"
+OUT="${3:-$ROOT/build/libllama-vstrx.so}"
+mkdir -p "$(dirname "$OUT")"
 
 SHA256_OBJ="${TMPDIR:-/tmp}/vstrx-sha256-$$.o"
 trap 'rm -f "$SHA256_OBJ"' EXIT
@@ -19,7 +20,7 @@ else
 fi
 
 g++ -std=c++17 -shared -fPIC -O2 \
-  -I"$ROOT/runtime" \
+  -I"$ROOT/src" \
   -I"$LLAMA_SRC/tools/cli" \
   -I"$LLAMA_SRC/common" \
   -I"$LLAMA_SRC/vendor" \
@@ -27,8 +28,8 @@ g++ -std=c++17 -shared -fPIC -O2 \
   -I"$LLAMA_SRC/vendor/hash" \
   -I"$LLAMA_SRC/ggml/include" \
   -I"$LLAMA_SRC/include" \
-  "$ROOT/runtime/vstrx.cpp" \
-  "$ROOT/runtime/vshim.cpp" \
+  "$ROOT/src/vstrx.cpp" \
+  "$ROOT/src/vshim.cpp" \
   "$LLAMA_SRC/vendor/hash/hash.cpp" \
   "$SHA256_OBJ" \
   -L"$REAL_LIB_DIR" \

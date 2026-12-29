@@ -133,7 +133,7 @@ MODEL: The capital of France is Paris.
 | `vstrx.cpp` | extraction, probe generation, key/value writes, verify-repair loop, consolidation, negative-fleet contrast, ledger (~6200 lines) |
 | `vshim.cpp` / `vstrx.h` | interception layer and interface |
 | `build.sh` | builds the patched libllama against a llama.cpp tree |
-| `gguf_rebrand.py` | GGUF metadata tooling |
+| `tools/gguf_rebrand.py` | GGUF metadata tooling |
 
 Companion repositories: consolidation and calibration machinery in
 robotic-memory-tools; continuous operation in robotic-continuous.
